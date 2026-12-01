@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PDF to Word Converter</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <div class="logo">
+                <div class="logo-icon">KHAI</div>
+                <h2>Ini buat iseng aja soalnya mau pake i####pdf atau web lain agak trust issue sama bayar hadahhhhh</h2>
+            </div>
+        </header>
+
+
+        <main>
+
+            <section class="hero">
+
+                <div class="badge">
+                    PDF CONVERTER
+                </div>
+
+                <h1>
+                    Convert PDF to <span>Word</span>
+                </h1>
+
+                <p>
+                    Ubah file PDF menjadi dokumen Word dengan mudah,
+                    cepat, dan gratis.
+                </p>
+
+            </section>
+
+
+            <section class="converter-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>PDF to Word</h3>
+                        <p>Upload dokumen PDF yang ingin dikonversi.</p>
+                    </div>
+
+                    <div class="word-icon">
+                        W
+                    </div>
+
+                </div>
+
+
+                <form id="convert-form" action="/convert" method="POST" enctype="multipart/form-data">
+
+                    <div class="upload-area" id="upload-area">
+
+                        <input
+                            type="file"
+                            name="file"
+                            id="file-input"
+                            accept=".pdf,application/pdf"
+                            hidden
+                            required
+                        >
+
+                        <div class="upload-content" id="upload-content">
+
+                            <div class="upload-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M12 16V4"/>
+                                    <path d="m7 9 5-5 5 5"/>
+                                    <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+                                </svg>
+                            </div>
+
+                            <h3>Drag & Drop file PDF di sini</h3>
+
+                            <p>atau klik tombol di bawah untuk memilih file</p>
+
+                            <button type="button" class="browse-btn" id="browse-btn">
+                                Pilih File PDF
+                            </button>
+
+                            <span class="file-info">
+                                Format PDF • Maksimal 25 MB
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="file-preview" id="file-preview">
+
+                        <div class="pdf-icon">
+                            PDF
+                        </div>
+
+                        <div class="file-details">
+                            <h4 id="file-name">document.pdf</h4>
+                            <p id="file-size">0 MB</p>
+                        </div>
+
+                        <button type="button" id="remove-file" class="remove-btn">
+                            ✕
+                        </button>
+
+                    </div>
+
+
+                    <button type="submit" class="convert-btn" id="convert-btn" disabled>
+                        <span id="button-text">Convert to Word</span>
+                        <span>→</span>
+                    </button>
+
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Sedang mengonversi dokumen...</p>
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <section class="features">
+
+                <div class="feature">
+                    <div class="feature-icon">⚡</div>
+                    <h4>Proses Cepat</h4>
+                    <p>Konversi dokumen dengan mudah.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">🔒</div>
+                    <h4>Privasi File</h4>
+                    <p>File sementara tidak disimpan sebagai arsip.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">📄</div>
+                    <h4>Mudah Digunakan</h4>
+                    <p>Tanpa login dan registrasi.</p>
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <footer>
+            <p>© 2026 DocuConvert. All rights reserved.</p>
+        </footer>
+
+    </div>
+
+
+    <script>
+
+        const fileInput = document.getElementById('file-input');
+        const uploadArea = document.getElementById('upload-area');
+        const uploadContent = document.getElementById('upload-content');
+
+        const browseBtn = document.getElementById('browse-btn');
+        const convertBtn = document.getElementById('convert-btn');
+
+        const filePreview = document.getElementById('file-preview');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+
+        const removeBtn = document.getElementById('remove-file');
+        const convertForm = document.getElementById('convert-form');
+
+        const loading = document.getElementById('loading');
+
+
+        browseBtn.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+
+        fileInput.addEventListener('change', function() {
+            handleFile(fileInput.files[0]);
+        });
+
+
+        function handleFile(file) {
+
+            if (!file) return;
+
+            if (file.type !== 'application/pdf' &&
+                !file.name.toLowerCase().endsWith('.pdf')) {
+
+                alert('File harus berformat PDF!');
+
+                fileInput.value = '';
+                return;
+            }
+
+            if (file.size > 25 * 1024 * 1024) {
+
+                alert('Ukuran file maksimal 4 MB!');
+
+                fileInput.value = '';
+                return;
+            }
+
+            fileName.textContent = file.name;
+
+            fileSize.textContent =
+                (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+
+            uploadArea.style.display = 'none';
+            filePreview.style.display = 'flex';
+
+            convertBtn.disabled = false;
+
+        }
+
+
+        uploadArea.addEventListener('dragover', function(e) {
+
+            e.preventDefault();
+
+            uploadArea.classList.add('drag-active');
+
+        });
+
+
+        uploadArea.addEventListener('dragleave', function() {
+
+            uploadArea.classList.remove('drag-active');
+
+        });
+
+
+        uploadArea.addEventListener('drop', function(e) {
+
+            e.preventDefault();
+
+            uploadArea.classList.remove('drag-active');
+
+            const file = e.dataTransfer.files[0];
+
+            if (file) {
+
+                fileInput.files = e.dataTransfer.files;
+
+                handleFile(file);
+
+            }
+
+        });
+
+
+        removeBtn.addEventListener('click', function() {
+
+            fileInput.value = '';
+
+            filePreview.style.display = 'none';
+            uploadArea.style.display = 'block';
+
+            convertBtn.disabled = true;
+
+        });
+
+
+        convertForm.addEventListener('submit', function(e) {
+
+            if (!fileInput.files.length) {
+
+                e.preventDefault();
+
+                alert('Silakan pilih file PDF terlebih dahulu!');
+
+                return;
+
+            }
+
+            convertBtn.disabled = true;
+
+            convertBtn.querySelector('#button-text').textContent =
+                'Mengonversi...';
+
+            loading.style.display = 'flex';
+
+        });
+
+    </script>
+
+</body>
+</html>
